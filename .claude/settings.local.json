@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__laravel-boost__database-schema",
+      "mcp__laravel-boost__search-docs",
+      "Bash(php artisan:*)",
+      "Bash(vendor/bin/pint --dirty --format agent)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(npx vite:*)",
+      "Bash(vendor/bin/pint:*)",
+      "mcp__laravel-boost__last-error",
+      "mcp__laravel-boost__browser-logs",
+      "mcp__laravel-boost__get-absolute-url",
+      "mcp__laravel-boost__read-log-entries",
+      "Bash(python -c \"import sys,json; lines=[json.loads\\(l\\) for l in sys.stdin if l.strip\\(\\)]; [print\\(m.get\\('content',''\\)[:500] if isinstance\\(m.get\\('content',''\\),str\\) else str\\(m.get\\('content',''\\)\\)[:500]\\) for m in lines[-20:] if m.get\\('role'\\)]\")",
+      "Bash(python -c ':*)",
+      "Bash(python:*)",
+      "Bash(grep -v \"^$\")",
+      "Bash(xargs grep:*)",
+      "Bash(xargs cat:*)",
+      "mcp__laravel-boost__database-query",
+      "Bash(find /c/laragon/www/absensi_backend/resources/views/admin -type f -name \"*.blade.php\" -exec wc -l {} +)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "laravel-boost"
+  ]
+}

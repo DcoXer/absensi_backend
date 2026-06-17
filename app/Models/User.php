@@ -13,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'employee_id', 'phone', 'jabatan_id', 'employee_type_id', 'face_photo', 'profile_photo', 'role', 'is_active', 'device_token'])]
+#[Fillable(['name', 'email', 'password', 'employee_id', 'phone', 'jabatan_id', 'employee_type_id', 'face_photo', 'profile_photo', 'device_token'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -24,8 +24,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'is_active'         => 'boolean',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 

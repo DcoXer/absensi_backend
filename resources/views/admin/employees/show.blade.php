@@ -221,17 +221,44 @@
                 </div>
                 <div>
                     <label class="mb-1.5 block text-xs font-semibold text-slate-500">Jenis Karyawan</label>
-                    <select name="employee_type_id"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition">
-                        <option value="">— Belum ditentukan —</option>
-                        @foreach ($employeeTypes as $empType)
-                            <option value="{{ $empType->id }}" @selected(old('employee_type_id', $user->employee_type_id) == $empType->id)>
-                                {{ $empType->name }} ({{ $empType->salaryTypeLabel() }})
-                            </option>
-                        @endforeach
-                    </select>
+                    @php
+                        $selectedTypeId    = old('employee_type_id', $user->employee_type_id);
+                        $selectedTypeLabel = $employeeTypes->firstWhere('id', $selectedTypeId)?->name
+                            ? $employeeTypes->firstWhere('id', $selectedTypeId)->name . ' (' . $employeeTypes->firstWhere('id', $selectedTypeId)->salaryTypeLabel() . ')'
+                            : '— Belum ditentukan —';
+                    @endphp
+                    <div class="relative">
+                        <button type="button" id="empTypeTrigger"
+                                class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:border-indigo-300 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition">
+                            <span id="empTypeLabel">{{ $selectedTypeLabel }}</span>
+                            <svg id="empTypeChevron" class="size-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                            </svg>
+                        </button>
+                        <input type="hidden" name="employee_type_id" id="empTypeInput" value="{{ $selectedTypeId }}">
+                        <div id="empTypePanel"
+                             class="absolute z-20 mt-1.5 hidden w-full rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                            <button type="button"
+                                    class="emp-type-option flex w-full items-center px-3 py-2 text-sm text-slate-500 hover:bg-slate-50 transition"
+                                    data-value="" data-label="— Belum ditentukan —">
+                                — Belum ditentukan —
+                            </button>
+                            @foreach ($employeeTypes as $empType)
+                                <button type="button"
+                                        class="emp-type-option flex w-full items-center justify-between px-3 py-2 text-sm transition
+                                               {{ $selectedTypeId == $empType->id ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-700 hover:bg-slate-50' }}"
+                                        data-value="{{ $empType->id }}"
+                                        data-label="{{ $empType->name }} ({{ $empType->salaryTypeLabel() }})">
+                                    <span>{{ $empType->name }}</span>
+                                    <span class="text-xs {{ $empType->isFixed() ? 'text-emerald-600' : 'text-amber-600' }}">
+                                        {{ $empType->salaryTypeLabel() }}
+                                    </span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
                     @if ($employeeTypes->isEmpty())
-                        <p class="mt-1 text-xs text-amber-600">Belum ada jenis karyawan — <a href="{{ route('admin.settings.index') }}#jenis" class="underline">tambah di Pengaturan</a>.</p>
+                        <p class="mt-1 text-xs text-amber-600">Belum ada jenis karyawan — <a href="{{ route('admin.settings.index', ['tab' => 'jenis-karyawan']) }}" class="underline">tambah di Pengaturan</a>.</p>
                     @endif
                 </div>
                 @if ($user->jabatan)
@@ -788,5 +815,20 @@ document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeLightbox(); closeFaceRejectModal(); }
 });
 </script>
+
+@push('scripts')
+<script>
+(function () {
+    initDropdown({
+        triggerId:   'empTypeTrigger',
+        panelId:     'empTypePanel',
+        chevronId:   'empTypeChevron',
+        labelId:     'empTypeLabel',
+        inputId:     'empTypeInput',
+        optionClass: 'emp-type-option',
+    });
+}());
+</script>
+@endpush
 
 @endsection

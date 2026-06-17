@@ -70,9 +70,14 @@
 
                 <td class="px-5 py-4">
                     <div class="flex items-center gap-3">
-                        <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xs font-bold text-indigo-700">
-                            {{ strtoupper(substr($employee->name, 0, 2)) }}
-                        </div>
+                        @if ($employee->profile_photo && file_exists($employee->profile_photo))
+                            <img src="{{ route('admin.photos.profile', $employee) }}" alt="{{ $employee->name }}"
+                                 class="size-9 shrink-0 rounded-xl object-cover">
+                        @else
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xs font-bold text-indigo-700">
+                                {{ strtoupper(substr($employee->name, 0, 2)) }}
+                            </div>
+                        @endif
                         <div>
                             <a href="{{ route('admin.employees.show', $employee) }}"
                                class="font-semibold text-slate-800 hover:text-indigo-700 hover:underline transition-colors">

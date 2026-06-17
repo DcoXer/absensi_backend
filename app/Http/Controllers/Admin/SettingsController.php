@@ -12,27 +12,31 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $settings      = SalarySettings::current();
-        $locations     = OfficeLocation::withCount('attendances')->orderBy('name')->get();
-        $employeeTypes = EmployeeType::withCount('users')->orderBy('name')->get();
+        $validTabs = ['jam-kerja', 'jenis-karyawan', 'lokasi-kantor'];
+        $tab = in_array($request->get('tab'), $validTabs) ? $request->get('tab') : 'jam-kerja';
 
-        return view('admin.settings.index', compact('settings', 'locations', 'employeeTypes'));
+        $settings = $tab === 'jam-kerja' ? SalarySettings::current() : null;
+        $employeeTypes = $tab === 'jenis-karyawan' ? EmployeeType::withCount('users')->orderBy('name')->get() : null;
+        $locations = $tab === 'lokasi-kantor' ? OfficeLocation::withCount('attendances')->orderBy('name')->get() : null;
+
+        return view('admin.settings.index', compact('settings', 'locations', 'employeeTypes', 'tab'));
     }
 
     public function saveWorkSchedule(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'work_start_time' => 'required|date_format:H:i',
-            'work_end_time'   => 'required|date_format:H:i|after:work_start_time',
+            'work_end_time' => 'required|date_format:H:i|after:work_start_time',
         ]);
 
         $validated['work_start_time'] .= ':00';
-        $validated['work_end_time']   .= ':00';
+        $validated['work_end_time'] .= ':00';
 
         SalarySettings::current()->update($validated);
 
-        return back()->with('success', 'Jam kerja berhasil disimpan.');
+        return redirect()->route('admin.settings.index', ['tab' => 'jam-kerja'])
+            ->with('success', 'Jam kerja berhasil disimpan.');
     }
 }

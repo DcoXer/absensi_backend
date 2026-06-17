@@ -30,21 +30,23 @@ class AuthController extends Controller
     public function register(Request $request): JsonResponse
     {
         $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'phone'    => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'max:20'],
         ]);
 
         $user = User::create([
-            'name'        => $request->name,
-            'email'       => $request->email,
-            'password'    => $request->password,
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => $request->password,
             'employee_id' => $this->generateEmployeeId(),
-            'phone'       => $request->phone,
-            'role'        => 'employee',
-            'is_active'   => false,
+            'phone' => $request->phone,
         ]);
+
+        $user->role = 'employee';
+        $user->is_active = false;
+        $user->save();
 
         return response()->json([
             'status' => 'success',
@@ -75,12 +77,26 @@ class AuthController extends Controller
             $imageData = explode(',', $imageData, 2)[1];
         }
 
+        if (strlen($imageData) > 8 * 1024 * 1024) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Photo size is too large. Maximum allowed size is 6 MB.',
+            ], 422);
+        }
+
         $decoded = base64_decode($imageData, strict: true);
 
         if ($decoded === false) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid photo data.',
+            ], 422);
+        }
+
+        if (strlen($decoded) > 6 * 1024 * 1024) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Photo size is too large. Maximum allowed size is 6 MB.',
             ], 422);
         }
 
@@ -125,14 +141,14 @@ class AuthController extends Controller
         }
 
         $expiresAt = now()->addMinutes(config('sanctum.expiration', 43200));
-        $token     = $user->createToken('api-token', ['*'], $expiresAt)->plainTextToken;
+        $token = $user->createToken('api-token', ['*'], $expiresAt)->plainTextToken;
 
         return response()->json([
             'status' => 'success',
             'message' => 'Login successful.',
             'data' => [
-                'user'       => $user,
-                'token'      => $token,
+                'user' => $user,
+                'token' => $token,
                 'expires_at' => $expiresAt->toIso8601String(),
             ],
         ]);

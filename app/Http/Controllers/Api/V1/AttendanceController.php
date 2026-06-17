@@ -45,18 +45,6 @@ class AttendanceController extends Controller
             ], 422);
         }
 
-        $alreadyCheckedIn = $user->attendances()
-            ->where('type', 'check_in')
-            ->whereDate('created_at', today())
-            ->exists();
-
-        if ($alreadyCheckedIn) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Anda sudah check-in hari ini.',
-            ], 422);
-        }
-
         try {
             $faceResult = $this->faceVerification->verify(
                 storage_path('app/private/faces/'.$user->id.'.jpg'),
@@ -100,18 +88,37 @@ class AttendanceController extends Controller
         $lateMinutes = (int) max(0, $workStart->diffInMinutes(now(), false));
         $isLate = $lateMinutes > 0;
 
-        $attendance = $user->attendances()->create([
-            'office_location_id' => $request->office_location_id,
-            'type' => 'check_in',
-            'photo' => $request->photo,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'is_face_verified' => $faceResult['match'],
-            'is_location_verified' => $isLocationVerified,
-            'is_late' => $isLate,
-            'late_minutes' => $lateMinutes,
-            'notes' => $request->notes,
-        ]);
+        $attendance = DB::transaction(function () use ($user, $request, $faceResult, $isLocationVerified, $isLate, $lateMinutes) {
+            $alreadyCheckedIn = $user->attendances()
+                ->where('type', 'check_in')
+                ->whereDate('created_at', today())
+                ->lockForUpdate()
+                ->exists();
+
+            if ($alreadyCheckedIn) {
+                return null;
+            }
+
+            return $user->attendances()->create([
+                'office_location_id' => $request->office_location_id,
+                'type' => 'check_in',
+                'photo' => $request->photo,
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'is_face_verified' => $faceResult['match'],
+                'is_location_verified' => $isLocationVerified,
+                'is_late' => $isLate,
+                'late_minutes' => $lateMinutes,
+                'notes' => $request->notes,
+            ]);
+        });
+
+        if ($attendance === null) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Anda sudah check-in hari ini.',
+            ], 422);
+        }
 
         $message = $isLate
             ? "Check-in berhasil. Anda terlambat {$lateMinutes} menit dari jam masuk ({$settings->work_start_time})."

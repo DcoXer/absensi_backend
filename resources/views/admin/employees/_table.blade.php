@@ -12,7 +12,7 @@
 <table class="min-w-full divide-y divide-slate-100 text-sm">
     <thead>
         <tr class="bg-slate-50/80">
-            <th class="w-10 px-5 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">#</th>
+            <th class="w-10 px-5 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">No</th>
             <th class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">Karyawan</th>
             <th class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">ID &amp; Jabatan</th>
             <th class="px-5 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">Foto Wajah</th>
@@ -32,9 +32,14 @@
 
             <td class="px-5 py-4">
                 <div class="flex items-center gap-3">
-                    <div class="flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold {{ $color }}">
-                        {{ strtoupper(substr($employee->name, 0, 2)) }}
-                    </div>
+                    @if ($employee->profile_photo && file_exists($employee->profile_photo))
+                        <img src="{{ route('admin.photos.profile', $employee) }}" alt="{{ $employee->name }}"
+                             class="size-9 shrink-0 rounded-xl object-cover">
+                    @else
+                        <div class="flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold {{ $color }}">
+                            {{ strtoupper(substr($employee->name, 0, 2)) }}
+                        </div>
+                    @endif
                     <div>
                         <a href="{{ route('admin.employees.show', $employee) }}"
                            class="font-semibold text-slate-800 transition-colors hover:text-indigo-700 hover:underline">
@@ -90,7 +95,7 @@
                 @else
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-600">
                         <span class="size-1.5 animate-pulse rounded-full bg-amber-400"></span>
-                        Pending
+                        Nonaktif
                     </span>
                 @endif
             </td>

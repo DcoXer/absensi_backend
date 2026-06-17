@@ -24,7 +24,15 @@ class AdminController extends Controller
 
     public function activateEmployee(User $user): JsonResponse
     {
-        $user->update(['is_active' => true]);
+        if ($user->role !== 'employee') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Only employee accounts can be activated.',
+            ], 422);
+        }
+
+        $user->is_active = true;
+        $user->save();
 
         return response()->json([
             'status' => 'success',

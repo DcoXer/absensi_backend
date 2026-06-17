@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>@yield('title', 'Admin') — Absensi</title>
+    <title>@yield('title') — Absensi</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full bg-slate-50 font-sans antialiased">
@@ -115,9 +116,9 @@
 </div>
 
 {{-- ── Toast notifications ── --}}
-<div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none">
+<div id="toastContainer" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none">
     @if (session('success'))
-        <div class="toast-item pointer-events-auto flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 shadow-xl min-w-72 max-w-sm translate-y-2 opacity-0 transition-all duration-300"
+        <div class="toast-item pointer-events-auto flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 shadow-xl min-w-72 max-w-sm -translate-y-2 opacity-0 transition-all duration-300"
              data-type="success">
             <div class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
                 <svg class="size-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -133,7 +134,7 @@
         </div>
     @endif
     @if (session('error'))
-        <div class="toast-item pointer-events-auto flex items-center gap-3 rounded-2xl border border-rose-200 bg-white px-4 py-3.5 shadow-xl min-w-72 max-w-sm translate-y-2 opacity-0 transition-all duration-300"
+        <div class="toast-item pointer-events-auto flex items-center gap-3 rounded-2xl border border-rose-200 bg-white px-4 py-3.5 shadow-xl min-w-72 max-w-sm -translate-y-2 opacity-0 transition-all duration-300"
              data-type="error">
             <div class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-rose-100">
                 <svg class="size-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -211,7 +212,7 @@ function showToast(message, type) {
     };
     var c = cfg[type] || cfg.success;
     var toast = document.createElement('div');
-    toast.className = 'toast-item pointer-events-auto flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 shadow-xl min-w-72 max-w-sm translate-y-2 opacity-0 transition-all duration-300 ' + c.border;
+    toast.className = 'toast-item pointer-events-auto flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 shadow-xl min-w-72 max-w-sm -translate-y-2 opacity-0 transition-all duration-300 ' + c.border;
     toast.style.cssText = 'position:relative;overflow:hidden';
     toast.innerHTML =
         '<div class="flex size-8 shrink-0 items-center justify-center rounded-xl ' + c.icon + '">' +
@@ -227,9 +228,9 @@ function showToast(message, type) {
     bar.style.width = '100%';
     toast.appendChild(bar);
     document.getElementById('toastContainer').appendChild(toast);
-    requestAnimationFrame(function () { toast.classList.remove('translate-y-2', 'opacity-0'); });
+    requestAnimationFrame(function () { toast.classList.remove('-translate-y-2', 'opacity-0'); });
     var DURATION = 4000, start = null, dismissed = false;
-    function dismiss() { if (dismissed) return; dismissed = true; toast.classList.add('translate-y-2', 'opacity-0'); setTimeout(function () { toast.remove(); }, 300); }
+    function dismiss() { if (dismissed) return; dismissed = true; toast.classList.add('-translate-y-2', 'opacity-0'); setTimeout(function () { toast.remove(); }, 300); }
     requestAnimationFrame(function tick(ts) { if (!start) start = ts; var e = ts - start; bar.style.width = Math.max(0, 100 - (e / DURATION) * 100) + '%'; if (e < DURATION && !dismissed) requestAnimationFrame(tick); else dismiss(); });
     toast.querySelector('.toast-close').addEventListener('click', dismiss);
 }
@@ -437,7 +438,7 @@ var AppModal = (function () {
 /* ── Init session toasts ── */
 (function () {
     document.querySelectorAll('.toast-item').forEach(function (toast) {
-        requestAnimationFrame(function () { toast.classList.remove('translate-y-2', 'opacity-0'); });
+        requestAnimationFrame(function () { toast.classList.remove('-translate-y-2', 'opacity-0'); });
         var bar = document.createElement('div');
         bar.className = 'absolute bottom-0 left-0 h-0.5 rounded-full transition-all ease-linear ' +
             ({ error: 'bg-rose-400', warning: 'bg-amber-400', info: 'bg-indigo-400' }[toast.dataset.type] || 'bg-emerald-400');
@@ -445,7 +446,7 @@ var AppModal = (function () {
         toast.style.cssText += ';position:relative;overflow:hidden';
         toast.appendChild(bar);
         var DURATION = 4000, start = null, dismissed = false;
-        function dismiss() { if (dismissed) return; dismissed = true; toast.classList.add('translate-y-2', 'opacity-0'); setTimeout(function () { toast.remove(); }, 300); }
+        function dismiss() { if (dismissed) return; dismissed = true; toast.classList.add('-translate-y-2', 'opacity-0'); setTimeout(function () { toast.remove(); }, 300); }
         requestAnimationFrame(function tick(ts) { if (!start) start = ts; var e = ts - start; bar.style.width = Math.max(0, 100 - (e / DURATION) * 100) + '%'; if (e < DURATION && !dismissed) requestAnimationFrame(tick); else dismiss(); });
         toast.querySelector('.toast-close').addEventListener('click', dismiss);
     });

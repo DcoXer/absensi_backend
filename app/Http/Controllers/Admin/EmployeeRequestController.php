@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Notifications\RequestStatusUpdated;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class EmployeeRequestController extends Controller
@@ -25,8 +24,11 @@ class EmployeeRequestController extends Controller
             ->withQueryString();
 
         $pendingCount = EmployeeRequest::pending()->count();
+        $countAll = EmployeeRequest::count();
+        $countApproved = EmployeeRequest::where('status', 'approved')->count();
+        $countRejected = EmployeeRequest::where('status', 'rejected')->count();
 
-        return view('admin.requests.index', compact('requests', 'pendingCount'));
+        return view('admin.requests.index', compact('requests', 'pendingCount', 'countAll', 'countApproved', 'countRejected'));
     }
 
     public function show(EmployeeRequest $employeeRequest): View
@@ -54,12 +56,11 @@ class EmployeeRequestController extends Controller
             'admin_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $employeeRequest->update([
-            'status'      => 'approved',
-            'admin_notes' => $validated['admin_notes'] ?? null,
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
+        $employeeRequest->status = 'approved';
+        $employeeRequest->admin_notes = $validated['admin_notes'] ?? null;
+        $employeeRequest->approved_by = $request->user()->id;
+        $employeeRequest->approved_at = now();
+        $employeeRequest->save();
 
         $employeeRequest->user->notify(new RequestStatusUpdated($employeeRequest));
 
@@ -76,12 +77,11 @@ class EmployeeRequestController extends Controller
             'admin_notes' => ['required', 'string', 'max:500'],
         ]);
 
-        $employeeRequest->update([
-            'status'      => 'rejected',
-            'admin_notes' => $validated['admin_notes'],
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
+        $employeeRequest->status = 'rejected';
+        $employeeRequest->admin_notes = $validated['admin_notes'];
+        $employeeRequest->approved_by = $request->user()->id;
+        $employeeRequest->approved_at = now();
+        $employeeRequest->save();
 
         $employeeRequest->user->notify(new RequestStatusUpdated($employeeRequest));
 
@@ -121,7 +121,7 @@ class EmployeeRequestController extends Controller
     public function updateQuota(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'year'       => ['required', 'integer', 'min:2020', 'max:2100'],
+            'year' => ['required', 'integer', 'min:2020', 'max:2100'],
             'quota_days' => ['required', 'integer', 'min:0', 'max:365'],
         ]);
 

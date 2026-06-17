@@ -7,10 +7,10 @@ use App\Models\Attendance;
 use App\Models\EmployeeRequest;
 use App\Models\EmployeeType;
 use App\Models\FacePhotoRequest;
+use App\Models\Jabatan;
 use App\Models\LeaveQuota;
 use App\Models\User;
 use Carbon\Carbon;
-use App\Models\Jabatan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +27,9 @@ class EmployeeController extends Controller
                     ->orWhere('employee_id', 'like', "%{$request->search}%");
             }))
             ->when($request->filled('status'), fn ($q) => match ($request->status) {
-                'active'  => $q->where('is_active', true),
+                'active' => $q->where('is_active', true),
                 'pending' => $q->where('is_active', false),
-                default   => $q,
+                default => $q,
             })
             ->when($request->filled('jabatan'), fn ($q) => $request->jabatan === '__none__'
                 ? $q->whereNull('jabatan_id')
@@ -42,7 +42,7 @@ class EmployeeController extends Controller
 
         if ($request->ajax()) {
             return response()->json([
-                'html'  => view('admin.employees._table', compact('employees'))->render(),
+                'html' => view('admin.employees._table', compact('employees'))->render(),
                 'total' => $employees->total(),
             ]);
         }
@@ -88,7 +88,7 @@ class EmployeeController extends Controller
             ->keyBy(fn ($a) => Carbon::parse($a->created_at)->toDateString());
 
         $totalWorkingMinutes = $checkIns->sum(function (Attendance $checkIn) use ($checkOutsByDate) {
-            $date     = Carbon::parse($checkIn->created_at)->toDateString();
+            $date = Carbon::parse($checkIn->created_at)->toDateString();
             $checkOut = $checkOutsByDate->get($date);
 
             if (! $checkOut) {
@@ -140,8 +140,8 @@ class EmployeeController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'name'             => ['required', 'string', 'max:255'],
-            'phone'            => ['nullable', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'employee_type_id' => ['nullable', 'exists:employee_types,id'],
         ]);
 
@@ -152,14 +152,30 @@ class EmployeeController extends Controller
 
     public function activate(User $user): RedirectResponse
     {
-        $user->update(['is_active' => true]);
+        $missing = [];
+
+        if (! $user->jabatan_id) {
+            $missing[] = 'Jabatan';
+        }
+
+        if (! $user->employee_type_id) {
+            $missing[] = 'Jenis Karyawan';
+        }
+
+        if (! empty($missing)) {
+            return back()->with('error', "Tidak dapat mengaktifkan {$user->name}. Harap lengkapi: ".implode(' dan ', $missing).'.');
+        }
+
+        $user->is_active = true;
+        $user->save();
 
         return back()->with('success', "{$user->name} berhasil diaktifkan.");
     }
 
     public function deactivate(User $user): RedirectResponse
     {
-        $user->update(['is_active' => false]);
+        $user->is_active = false;
+        $user->save();
 
         return back()->with('success', "{$user->name} berhasil dinonaktifkan.");
     }

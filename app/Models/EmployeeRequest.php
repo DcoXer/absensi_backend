@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\EmployeeRequestFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmployeeRequest extends Model
 {
-    /** @use HasFactory<\Database\Factories\EmployeeRequestFactory> */
+    /** @use HasFactory<EmployeeRequestFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -28,22 +29,18 @@ class EmployeeRequest extends Model
         'is_start_face_verified',
         'end_photo',
         'is_end_face_verified',
-        'status',
-        'admin_notes',
-        'approved_by',
-        'approved_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'start_date'             => 'date',
-            'end_date'               => 'date',
-            'started_at'             => 'datetime',
-            'ended_at'               => 'datetime',
-            'approved_at'            => 'datetime',
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'started_at' => 'datetime',
+            'ended_at' => 'datetime',
+            'approved_at' => 'datetime',
             'is_start_face_verified' => 'boolean',
-            'is_end_face_verified'   => 'boolean',
+            'is_end_face_verified' => 'boolean',
             'total_overtime_minutes' => 'integer',
         ];
     }
@@ -62,7 +59,7 @@ class EmployeeRequest extends Model
             return null;
         }
 
-        $hours   = intdiv($this->total_overtime_minutes, 60);
+        $hours = intdiv($this->total_overtime_minutes, 60);
         $minutes = $this->total_overtime_minutes % 60;
 
         if ($hours > 0 && $minutes > 0) {

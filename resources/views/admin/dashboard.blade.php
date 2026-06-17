@@ -5,142 +5,90 @@
 
 @section('content')
 
-{{-- ── Alert: pending items ── --}}
-@if($pendingApproval > 0 || \App\Models\EmployeeRequest::where('status','pending')->count() > 0)
-@php
-    $pendingReqs = \App\Models\EmployeeRequest::where('status','pending')->count();
-@endphp
-<div class="mb-5 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5">
-    <div class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-100">
-        <svg class="size-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-        </svg>
-    </div>
-    <p class="flex-1 text-sm text-amber-800">
-        Ada
-        @if($pendingApproval > 0)
-            <a href="{{ route('admin.employees.index', ['status'=>'pending']) }}" class="font-bold underline">{{ $pendingApproval }} akun karyawan</a> menunggu approval
-        @endif
-        @if($pendingApproval > 0 && $pendingReqs > 0) dan @endif
-        @if($pendingReqs > 0)
-            <a href="{{ route('admin.requests.index') }}" class="font-bold underline">{{ $pendingReqs }} pengajuan</a> menunggu tindakan
-        @endif
-    </p>
-    <div class="flex shrink-0 items-center gap-2">
-        @if($pendingApproval > 0)
-        <a href="{{ route('admin.employees.index', ['status'=>'pending']) }}"
-           class="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition">
-            Review Akun
-        </a>
-        @endif
-        @if($pendingReqs > 0)
-        <a href="{{ route('admin.requests.index') }}"
-           class="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50 transition">
-            Lihat Pengajuan
-        </a>
-        @endif
-    </div>
-</div>
-@endif
+@php $pendingReqs = \App\Models\EmployeeRequest::where('status', 'pending')->count(); @endphp
 
-{{-- ── Row 1: KPI cards ── --}}
-<div class="grid grid-cols-2 gap-4 mb-5 lg:grid-cols-4">
+{{-- ── Hero header ── --}}
+<div class="relative mb-6 overflow-hidden rounded-2xl px-6 py-5"
+     style="background: linear-gradient(135deg, #1e293b 0%, #312e81 55%, #1e1b4b 100%)">
+    <div class="absolute inset-0 opacity-[0.06]"
+         style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 20px 20px;"></div>
+    <div class="absolute -right-10 -top-10 size-52 rounded-full border border-white/5 pointer-events-none"></div>
+    <div class="absolute -right-2 -top-2 size-28 rounded-full border border-white/5 pointer-events-none"></div>
 
-    {{-- Karyawan Aktif --}}
-    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-indigo-50">
-                <svg class="size-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+    {{-- Top row: greeting + action buttons --}}
+    <div class="relative flex items-start justify-between gap-4">
+        <div>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-indigo-400">
+                {{ now()->translatedFormat('l, d F Y') }}
+            </p>
+            <h1 class="mt-1 text-xl font-bold text-white">Selamat datang kembali</h1>
+            <p class="mt-0.5 text-sm text-slate-400">Berikut ringkasan aktivitas {{ now()->translatedFormat('d F') }}</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+            @if ($pendingApproval > 0)
+                <a href="{{ route('admin.employees.index', ['status' => 'pending']) }}"
+                   class="flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25 backdrop-blur-sm">
+                    <span class="flex size-4.5 size-5 items-center justify-center rounded-full bg-amber-400 text-[9px] font-bold text-amber-900">{{ $pendingApproval }}</span>
+                    Akun Pending
+                </a>
+            @endif
+            @if ($pendingReqs > 0)
+                <a href="{{ route('admin.requests.index') }}"
+                   class="flex items-center gap-2 rounded-xl border border-violet-400/25 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-300 transition hover:bg-violet-500/25 backdrop-blur-sm">
+                    <span class="flex size-5 items-center justify-center rounded-full bg-violet-400 text-[9px] font-bold text-white">{{ $pendingReqs }}</span>
+                    Pengajuan
+                </a>
+            @endif
+            <a href="{{ route('admin.attendance.index') }}"
+               class="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 backdrop-blur-sm">
+                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
                 </svg>
-            </div>
-            <a href="{{ route('admin.employees.index') }}" class="text-xs text-slate-400 hover:text-indigo-600 transition">
-                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
-                </svg>
+                Absensi
             </a>
         </div>
-        <div class="mt-4">
-            <p class="text-3xl font-bold text-slate-900 leading-none">{{ $totalEmployees }}</p>
-            <p class="mt-1.5 text-sm text-slate-500">Karyawan Aktif</p>
-        </div>
     </div>
 
-    {{-- Hadir Hari Ini --}}
-    <div class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-emerald-50">
-                <svg class="size-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
+    {{-- Inline stat tiles --}}
+    <div class="relative mt-5 grid grid-cols-4 gap-3">
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Hadir Hari Ini</p>
+            <p class="mt-1.5 text-2xl font-bold text-white leading-none">{{ $presentToday }}</p>
+            <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                <div class="h-full rounded-full bg-emerald-400 transition-all" style="width: {{ $attendanceRate }}%"></div>
             </div>
-            <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                {{ $attendanceRate }}%
-            </span>
+            <p class="mt-1.5 text-[10px] text-slate-500">{{ $attendanceRate }}% dari {{ $totalEmployees }} karyawan</p>
         </div>
-        <div class="mt-4">
-            <p class="text-3xl font-bold text-slate-900 leading-none">{{ $presentToday }}</p>
-            <p class="mt-1.5 text-sm text-slate-500">Hadir Hari Ini</p>
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Sudah Pulang</p>
+            <p class="mt-1.5 text-2xl font-bold text-white leading-none">{{ $checkedOutToday }}</p>
+            <p class="mt-3 text-[10px] text-slate-500">Check-out hari ini</p>
         </div>
-        <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {{ $attendanceRate }}%"></div>
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Belum Hadir</p>
+            <p class="mt-1.5 text-2xl font-bold leading-none {{ $absentToday > 0 ? 'text-rose-400' : 'text-white' }}">{{ $absentToday }}</p>
+            <p class="mt-3 text-[10px] text-slate-500">Dari total karyawan aktif</p>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Karyawan</p>
+            <p class="mt-1.5 text-2xl font-bold text-white leading-none">{{ $totalEmployees }}</p>
+            <p class="mt-3 text-[10px] text-slate-500">Akun aktif</p>
         </div>
     </div>
-
-    {{-- Belum Check-In --}}
-    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-rose-50">
-                <svg class="size-5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                </svg>
-            </div>
-            @if($absentToday > 0)
-            <span class="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-xs font-semibold text-rose-600">
-                <span class="size-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                Hari ini
-            </span>
-            @endif
-        </div>
-        <div class="mt-4">
-            <p class="text-3xl font-bold text-slate-900 leading-none">{{ $absentToday }}</p>
-            <p class="mt-1.5 text-sm text-slate-500">Belum Check-In</p>
-        </div>
-    </div>
-
-    {{-- Pending Approval --}}
-    <a href="{{ route('admin.employees.index', ['status' => 'pending']) }}"
-       class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow-md">
-        <div class="flex items-start justify-between">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-amber-50">
-                <svg class="size-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-            <svg class="size-4 text-slate-300 group-hover:text-amber-400 transition" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
-            </svg>
-        </div>
-        <div class="mt-4">
-            <p class="text-3xl font-bold text-slate-900 leading-none">{{ $pendingApproval }}</p>
-            <p class="mt-1.5 text-sm text-slate-500">Pending Approval</p>
-        </div>
-    </a>
-
 </div>
 
 {{-- ── Row 2: Chart + Recent Check-ins ── --}}
-<div class="grid grid-cols-1 gap-5 mb-5 lg:grid-cols-5">
+<div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-5">
 
     {{-- Attendance chart --}}
     <div class="lg:col-span-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <div>
                 <h2 class="text-sm font-bold text-slate-800">Tren Kehadiran</h2>
-                <p class="text-xs text-slate-400 mt-0.5">30 hari terakhir</p>
+                <p class="mt-0.5 text-xs text-slate-400">30 hari terakhir</p>
             </div>
             <a href="{{ route('admin.attendance.index') }}"
-               class="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+               class="flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-800">
                 Lihat semua
                 <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
@@ -148,69 +96,72 @@
             </a>
         </div>
         <div class="p-6">
-            <div style="height: 180px; position: relative;">
+            <div style="height:180px;position:relative">
                 <canvas id="attendanceChart"></canvas>
             </div>
         </div>
     </div>
 
     {{-- Recent check-ins --}}
-    <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col">
+    <div class="lg:col-span-2 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
                 <h2 class="text-sm font-bold text-slate-800">Check-In Terakhir</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Hari ini</p>
+                <p class="mt-0.5 text-xs text-slate-400">Hari ini</p>
             </div>
             <span class="flex size-6 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
                 {{ $presentToday }}
             </span>
         </div>
 
-        @if($recentAttendances->isEmpty())
-            <div class="flex flex-1 flex-col items-center justify-center py-10 text-center px-5">
-                <div class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 mb-3">
+        @if ($recentAttendances->isEmpty())
+            <div class="flex flex-1 flex-col items-center justify-center px-5 py-10 text-center">
+                <div class="mb-3 flex size-12 items-center justify-center rounded-2xl bg-slate-100">
                     <svg class="size-6 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
                     </svg>
                 </div>
                 <p class="text-sm font-medium text-slate-500">Belum ada yang check-in</p>
-                <p class="text-xs text-slate-400 mt-1">Hari ini belum ada aktivitas</p>
+                <p class="mt-1 text-xs text-slate-400">Hari ini belum ada aktivitas</p>
             </div>
         @else
-            <div class="flex-1 overflow-y-auto divide-y divide-slate-50">
-                @foreach($recentAttendances as $att)
+            <div class="flex-1 divide-y divide-slate-50 overflow-y-auto">
+                @foreach ($recentAttendances as $att)
                 @php
                     $colors = ['bg-violet-100 text-violet-700','bg-sky-100 text-sky-700','bg-emerald-100 text-emerald-700','bg-amber-100 text-amber-700','bg-rose-100 text-rose-700','bg-indigo-100 text-indigo-700'];
                     $c = $colors[$att->user_id % count($colors)];
                 @endphp
-                <div class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 transition-colors">
-                    <div class="flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold {{ $c }}">
-                        {{ strtoupper(substr($att->user->name, 0, 2)) }}
-                    </div>
+                <div class="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
+                    @if ($att->user->profile_photo && file_exists($att->user->profile_photo))
+                        <img src="{{ route('admin.photos.profile', $att->user) }}" alt="{{ $att->user->name }}"
+                             class="size-8 shrink-0 rounded-xl object-cover">
+                    @else
+                        <div class="flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold {{ $c }}">
+                            {{ strtoupper(substr($att->user->name, 0, 2)) }}
+                        </div>
+                    @endif
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-semibold text-slate-800">{{ $att->user->name }}</p>
-                        <p class="text-xs text-slate-400">{{ $att->user->employee_id }}</p>
+                        <p class="text-[10px] text-slate-400">{{ $att->user->jabatan ?? $att->user->employee_id }}</p>
                     </div>
                     <div class="shrink-0 text-right">
-                        <p class="text-sm font-bold text-slate-700">{{ $att->created_at->format('H:i') }}</p>
-                        <div class="flex items-center justify-end gap-1.5 mt-1">
-                            <span title="Verifikasi Wajah"
-                                  class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold
-                                  {{ $att->is_face_verified ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500' }}">
-                                <svg class="size-2.5" fill="currentColor" viewBox="0 0 20 20">
-                                    @if($att->is_face_verified)
+                        <p class="font-mono text-sm font-bold text-slate-700">{{ $att->created_at->format('H:i') }}</p>
+                        <div class="mt-1 flex items-center justify-end gap-1">
+                            <span class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold
+                                         {{ $att->is_face_verified ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500' }}">
+                                <svg class="size-2" fill="currentColor" viewBox="0 0 20 20">
+                                    @if ($att->is_face_verified)
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                     @else
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
                                     @endif
                                 </svg>
-                                Wajah
+                                Muka
                             </span>
-                            <span title="Verifikasi GPS"
-                                  class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold
-                                  {{ $att->is_location_verified ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500' }}">
-                                <svg class="size-2.5" fill="currentColor" viewBox="0 0 20 20">
-                                    @if($att->is_location_verified)
+                            <span class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold
+                                         {{ $att->is_location_verified ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500' }}">
+                                <svg class="size-2" fill="currentColor" viewBox="0 0 20 20">
+                                    @if ($att->is_location_verified)
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                     @else
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
@@ -236,10 +187,10 @@
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <div>
                 <h2 class="text-sm font-bold text-slate-800">Rekap Gaji</h2>
-                <p class="text-xs text-slate-400 mt-0.5">{{ now()->translatedFormat('F Y') }}</p>
+                <p class="mt-0.5 text-xs text-slate-400">{{ now()->translatedFormat('F Y') }}</p>
             </div>
             <a href="{{ route('admin.salary.index') }}"
-               class="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+               class="flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-800">
                 Lihat
                 <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
@@ -247,16 +198,16 @@
             </a>
         </div>
         <div class="p-6">
-            @if($salaryRecords->isEmpty())
+            @if ($salaryRecords->isEmpty())
                 <div class="flex flex-col items-center justify-center py-6 text-center">
-                    <div class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 mb-3">
+                    <div class="mb-3 flex size-12 items-center justify-center rounded-2xl bg-slate-100">
                         <svg class="size-6 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/>
                         </svg>
                     </div>
                     <p class="text-sm font-medium text-slate-500">Gaji belum dihitung</p>
                     <a href="{{ route('admin.salary.index') }}"
-                       class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                       class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-800">
                         Hitung sekarang
                         <svg class="size-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
@@ -267,13 +218,12 @@
                 @php $paidPct = $salaryTotal > 0 ? round(($salaryPaid / $salaryTotal) * 100) : 0; @endphp
                 <div class="space-y-4">
                     <div>
-                        <p class="text-xs text-slate-400 mb-1">Total Gaji</p>
-                        <p class="text-2xl font-bold text-slate-900">Rp {{ number_format($salaryTotal, 0, ',', '.') }}</p>
-                        <p class="text-xs text-slate-400 mt-0.5">{{ $salaryRecords->count() }} karyawan</p>
+                        <p class="text-xs text-slate-400">Total Gaji</p>
+                        <p class="mt-1 text-2xl font-bold text-slate-900">Rp {{ number_format($salaryTotal, 0, ',', '.') }}</p>
+                        <p class="mt-0.5 text-xs text-slate-400">{{ $salaryRecords->count() }} karyawan</p>
                     </div>
-
                     <div>
-                        <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                        <div class="mb-1.5 flex justify-between text-xs text-slate-500">
                             <span>Progres Pembayaran</span>
                             <span class="font-semibold text-slate-700">{{ $paidPct }}% lunas</span>
                         </div>
@@ -281,14 +231,13 @@
                             <div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {{ $paidPct }}%"></div>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-2 gap-3">
                         <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
-                            <p class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wide">Lunas</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-600">Lunas</p>
                             <p class="mt-1 text-sm font-bold text-emerald-700">Rp {{ number_format($salaryPaid, 0, ',', '.') }}</p>
                         </div>
                         <div class="rounded-xl border border-amber-100 bg-amber-50 p-3">
-                            <p class="text-[10px] font-semibold text-amber-600 uppercase tracking-wide">Draft</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-amber-600">Draft</p>
                             <p class="mt-1 text-sm font-bold text-amber-700">Rp {{ number_format($salaryDraft, 0, ',', '.') }}</p>
                         </div>
                     </div>
@@ -297,15 +246,15 @@
         </div>
     </div>
 
-    {{-- Donut kehadiran hari ini --}}
+    {{-- Donut status hari ini --}}
     <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-6 py-4">
             <h2 class="text-sm font-bold text-slate-800">Status Hari Ini</h2>
-            <p class="text-xs text-slate-400 mt-0.5">{{ now()->translatedFormat('l, d F') }}</p>
+            <p class="mt-0.5 text-xs text-slate-400">{{ now()->translatedFormat('l, d F') }}</p>
         </div>
         <div class="p-6">
             @php $presentArc = $totalEmployees > 0 ? round(($presentToday / $totalEmployees) * 100) : 0; @endphp
-            <div class="flex items-center justify-center mb-5">
+            <div class="mb-5 flex items-center justify-center">
                 <div class="relative size-28">
                     <svg viewBox="0 0 36 36" class="size-full -rotate-90">
                         <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f1f5f9" stroke-width="3.5"/>
@@ -320,37 +269,27 @@
                     </div>
                 </div>
             </div>
-
             <div class="space-y-2">
                 <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
                     <div class="flex items-center gap-2">
                         <span class="size-2 rounded-full bg-indigo-500"></span>
                         <span class="text-xs text-slate-600">Hadir</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-800">{{ $presentToday }}</span>
-                        <span class="text-[10px] text-slate-400">orang</span>
-                    </div>
+                    <span class="text-xs font-bold text-slate-800">{{ $presentToday }} orang</span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
                     <div class="flex items-center gap-2">
                         <span class="size-2 rounded-full bg-slate-400"></span>
                         <span class="text-xs text-slate-600">Sudah pulang</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-800">{{ $checkedOutToday }}</span>
-                        <span class="text-[10px] text-slate-400">orang</span>
-                    </div>
+                    <span class="text-xs font-bold text-slate-800">{{ $checkedOutToday }} orang</span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
                     <div class="flex items-center gap-2">
                         <span class="size-2 rounded-full bg-rose-400"></span>
                         <span class="text-xs text-slate-600">Belum hadir</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-800">{{ $absentToday }}</span>
-                        <span class="text-[10px] text-slate-400">orang</span>
-                    </div>
+                    <span class="text-xs font-bold text-slate-800">{{ $absentToday }} orang</span>
                 </div>
             </div>
         </div>
@@ -360,10 +299,10 @@
     <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-6 py-4">
             <h2 class="text-sm font-bold text-slate-800">Top Kehadiran</h2>
-            <p class="text-xs text-slate-400 mt-0.5">{{ now()->translatedFormat('F Y') }}</p>
+            <p class="mt-0.5 text-xs text-slate-400">{{ now()->translatedFormat('F Y') }}</p>
         </div>
         <div class="p-6">
-            @if($topEmployees->isEmpty())
+            @if ($topEmployees->isEmpty())
                 <div class="flex flex-col items-center justify-center py-6 text-center">
                     <p class="text-sm font-medium text-slate-500">Belum ada data bulan ini</p>
                 </div>
@@ -373,31 +312,36 @@
                     $rankBadges = [
                         ['bg-amber-100 text-amber-700 border-amber-200',  '🥇'],
                         ['bg-slate-100 text-slate-600 border-slate-200',  '🥈'],
-                        ['bg-orange-100 text-orange-600 border-orange-200','🥉'],
+                        ['bg-orange-100 text-orange-600 border-orange-200', '🥉'],
                     ];
                     $colors = ['bg-violet-100 text-violet-700','bg-sky-100 text-sky-700','bg-emerald-100 text-emerald-700','bg-amber-100 text-amber-700','bg-rose-100 text-rose-700'];
                 @endphp
                 <div class="space-y-4">
-                    @foreach($topEmployees as $i => $emp)
+                    @foreach ($topEmployees as $i => $emp)
                     @php $barPct = round(($emp->total_days / $maxDays) * 100); $c = $colors[$i % count($colors)]; @endphp
                     <div class="flex items-center gap-3">
-                        @if(isset($rankBadges[$i]))
-                        <span class="flex size-6 shrink-0 items-center justify-center rounded-lg border text-sm {{ $rankBadges[$i][0] }}">
-                            {{ $rankBadges[$i][1] }}
-                        </span>
+                        @if (isset($rankBadges[$i]))
+                            <span class="flex size-6 shrink-0 items-center justify-center rounded-lg border text-sm {{ $rankBadges[$i][0] }}">
+                                {{ $rankBadges[$i][1] }}
+                            </span>
                         @else
-                        <span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-xs font-bold text-slate-400">
-                            {{ $i + 1 }}
-                        </span>
+                            <span class="flex size-6 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-xs font-bold text-slate-400">
+                                {{ $i + 1 }}
+                            </span>
                         @endif
 
-                        <div class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold {{ $c }}">
-                            {{ strtoupper(substr($emp->user->name, 0, 2)) }}
-                        </div>
+                        @if ($emp->user->profile_photo && file_exists($emp->user->profile_photo))
+                            <img src="{{ route('admin.photos.profile', $emp->user) }}" alt="{{ $emp->user->name }}"
+                                 class="size-7 shrink-0 rounded-lg object-cover">
+                        @else
+                            <div class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold {{ $c }}">
+                                {{ strtoupper(substr($emp->user->name, 0, 2)) }}
+                            </div>
+                        @endif
 
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <p class="text-xs font-semibold text-slate-700 truncate">{{ $emp->user->name }}</p>
+                        <div class="min-w-0 flex-1">
+                            <div class="mb-1.5 flex items-center justify-between">
+                                <p class="truncate text-xs font-semibold text-slate-700">{{ $emp->user->name }}</p>
                                 <span class="ml-2 shrink-0 text-xs font-bold text-indigo-600">{{ $emp->total_days }} hari</span>
                             </div>
                             <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">

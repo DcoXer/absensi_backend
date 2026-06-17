@@ -20,7 +20,17 @@
       "Bash(xargs grep:*)",
       "Bash(xargs cat:*)",
       "mcp__laravel-boost__database-query",
-      "Bash(find /c/laragon/www/absensi_backend/resources/views/admin -type f -name \"*.blade.php\" -exec wc -l {} +)"
+      "Bash(find /c/laragon/www/absensi_backend/resources/views/admin -type f -name \"*.blade.php\" -exec wc -l {} +)",
+      "Bash(sed -n '180,195p' resources/views/admin/dashboard.blade.php)",
+      "Bash(sed -n '390,400p' resources/views/admin/dashboard.blade.php)",
+      "Bash(sed -n '68,82p' resources/views/admin/leave-quota/index.blade.php)",
+      "Bash(sed -n '165,180p' resources/views/admin/salary/index.blade.php)",
+      "Bash(composer show:*)",
+      "Bash(composer require:*)",
+      "Bash(xargs ls:*)",
+      "Bash(grep -v \"where\\\\|filter\\\\|=== \\\\|!== \\\\|'status'\\\\s*=>\\\\s*\\\\$\\\\|cast\\\\|query\\\\|select\\\\|orderBy\\\\|scope\\\\|'status' =>\")",
+      "Bash(php -m)",
+      "Bash(mysql -u root -e \"CREATE DATABASE IF NOT EXISTS absensi_backend_test;\")"
     ]
   },
   "enableAllProjectMcpServers": true,
